@@ -53,6 +53,13 @@ apply_persisted_display_layout() {
   if [ -f "$LAYOUT_FILE" ] && command -v wlr-randr >/dev/null 2>&1; then
     while IFS=' ' read -r out_name rel other_name; do
       [ -z "$out_name" ] && continue
+      # A relation to an output that is off would park this one at a
+      # negative position (e.g. -3440,0), where Xwayland apps such as
+      # Steam get no clicks or keys. Skip it; the output stays at 0,0.
+      wlr-randr 2>/dev/null | awk -v o="$other_name" '
+        /^[^ ]/ { cur = $1 }
+        cur == o && /Enabled: yes/ { found = 1 }
+        END { exit !found }' || continue
       wlr-randr --output "$out_name" --"$rel" "$other_name" 2>/dev/null
     done < "$LAYOUT_FILE"
   fi
