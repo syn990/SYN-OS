@@ -28,7 +28,7 @@ window#waybar.hidden { opacity: 0.2; }
 #custom-window-title { color: @syn_text; }
 
 #taskbar { padding: 0 4px; }
-#taskbar button {
+#taskbar button, #workspaces button {
   padding: 0 6px;
   background-color: transparent;
   border: none;
@@ -36,16 +36,16 @@ window#waybar.hidden { opacity: 0.2; }
   box-shadow: none;
   color: @syn_text;
 }
-#taskbar button:hover { background: inherit; box-shadow: none; color: @syn_accent; }
-#taskbar button.active { background: inherit; box-shadow: none; color: @syn_accent; }
-#taskbar button.urgent { background: inherit; color: @syn_urgent; animation: blink-text 1s steps(2) infinite alternate; }
+#taskbar button:hover, #workspaces button:hover { background: inherit; box-shadow: none; color: @syn_accent; }
+#taskbar button.active, #workspaces button.active { background: inherit; box-shadow: none; color: @syn_accent; }
+#taskbar button.urgent, #workspaces button.urgent { background: inherit; color: @syn_urgent; animation: blink-text 1s steps(2) infinite alternate; }
 
-#workspaces, #clock, #battery, #custom-hum, #custom-speak, #custom-cpu, #custom-mem, #temperature, #custom-disk,
+#workspaces, #clock, #battery, #custom-hum, #custom-syncast, #custom-speak, #custom-cpu, #custom-mem, #temperature, #custom-disk,
 #network, #pulseaudio, #backlight, #custom-vpn, #custom-ssh, #custom-synshare, #custom-power {
   padding: 0 10px;
 }
 
-#clock:hover, #battery:hover, #custom-hum:hover, #custom-speak:hover, #custom-cpu:hover, #custom-mem:hover, #network:hover, #pulseaudio:hover,
+#clock:hover, #battery:hover, #custom-hum:hover, #custom-syncast:hover, #custom-speak:hover, #custom-cpu:hover, #custom-mem:hover, #network:hover, #pulseaudio:hover,
 #custom-disk:hover, #temperature:hover, #custom-synshare:hover, #custom-power:hover {
   color: @syn_accent;
 }
@@ -84,6 +84,10 @@ window#waybar.hidden { opacity: 0.2; }
    accent while it's listening */
 #custom-hum.off { color: @syn_accent_dim; }
 #custom-hum.on { color: @syn_accent; }
+/* custom/syncast, the SYN-CAST button (only on machines that run
+   SYN-CORP): same box, dim while SYN-CORP is down */
+#custom-syncast.off { color: @syn_accent_dim; }
+#custom-syncast.on { color: @syn_accent; }
 
 /* custom/speak, the read-aloud button: boxed like its neighbours; lit and
    pulsing while a voice reads, dim when no voices are installed. */

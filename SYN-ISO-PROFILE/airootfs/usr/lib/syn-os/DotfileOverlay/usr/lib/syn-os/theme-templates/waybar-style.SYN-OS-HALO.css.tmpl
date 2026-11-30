@@ -27,7 +27,7 @@ window#waybar.hidden { opacity: 0.2; }
    see waybar-style.css.tmpl's comment on why button:hover needs
    "background: inherit" rather than a plain background-color. */
 #taskbar { padding: 0 4px; }
-#taskbar button {
+#taskbar button, #workspaces button {
   padding: 0 6px;
   margin: 2px 1px;
   background-color: transparent;
@@ -35,11 +35,11 @@ window#waybar.hidden { opacity: 0.2; }
   border-radius: 0;
   box-shadow: none;
 }
-#taskbar button:hover { background: inherit; border-color: @syn_accent_dim; }
-#taskbar button.active { background: inherit; border-color: @syn_accent; box-shadow: 0 0 4px @syn_accent; }
-#taskbar button.urgent { background: inherit; border-color: @syn_urgent; animation: blink-border 0.5s steps(12) infinite alternate; }
+#taskbar button:hover, #workspaces button:hover { background: inherit; border-color: @syn_accent_dim; }
+#taskbar button.active, #workspaces button.active { background: inherit; border-color: @syn_accent; box-shadow: 0 0 4px @syn_accent; }
+#taskbar button.urgent, #workspaces button.urgent { background: inherit; border-color: @syn_urgent; animation: blink-border 0.5s steps(12) infinite alternate; }
 
-#workspaces, #clock, #battery, #custom-hum, #custom-speak, #custom-cpu, #custom-mem, #temperature, #custom-disk,
+#workspaces, #clock, #battery, #custom-hum, #custom-syncast, #custom-speak, #custom-cpu, #custom-mem, #temperature, #custom-disk,
 #network, #pulseaudio, #backlight, #custom-vpn, #custom-ssh, #custom-synshare, #custom-power {
   padding: 0 10px;
   margin: 2px 1px;
@@ -47,7 +47,7 @@ window#waybar.hidden { opacity: 0.2; }
   background-color: transparent;
 }
 
-#clock:hover, #battery:hover, #custom-hum:hover, #custom-speak:hover, #custom-cpu:hover, #custom-mem:hover, #network:hover, #pulseaudio:hover,
+#clock:hover, #battery:hover, #custom-hum:hover, #custom-syncast:hover, #custom-speak:hover, #custom-cpu:hover, #custom-mem:hover, #network:hover, #pulseaudio:hover,
 #custom-disk:hover, #temperature:hover, #custom-synshare:hover, #custom-power:hover {
   border-color: @syn_accent;
   color: @syn_accent;
@@ -98,6 +98,10 @@ window#waybar.hidden { opacity: 0.2; }
    accent while it's listening */
 #custom-hum.off { color: @syn_accent_dim; }
 #custom-hum.on { color: @syn_accent; }
+/* custom/syncast, the SYN-CAST button (only on machines that run
+   SYN-CORP): same box, dim while SYN-CORP is down */
+#custom-syncast.off { color: @syn_accent_dim; }
+#custom-syncast.on { color: @syn_accent; }
 
 /* custom/speak, the read-aloud button: boxed like its neighbours; lit and
    pulsing while a voice reads, dim when no voices are installed. */

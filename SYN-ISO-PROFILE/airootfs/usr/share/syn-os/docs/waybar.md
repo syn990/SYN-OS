@@ -1,8 +1,9 @@
 # The top bar
 
 The bar across the top of the screen is Waybar. It starts automatically
-with the desktop and shows a running-window list on the left, the current
-window's title in the middle, and a row of status icons on the right.
+with the desktop and shows the desktops (an icon each: click one to go
+there) and a running-window list on the left, the current window's title
+in the middle, and a row of status icons on the right.
 
 ![Waybar close-up, full bar width](./screenshots/waybar-closeup.png)
 *Placeholder, the full bar at default height.*

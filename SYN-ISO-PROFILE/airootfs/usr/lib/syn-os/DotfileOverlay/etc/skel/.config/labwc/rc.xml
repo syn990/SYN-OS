@@ -69,12 +69,15 @@
     </windowRule>
   </windowRules>
 
-  <desktops number="4">
+  <desktops number="7">
     <names>
-      <name>🃁 [Terminal]</name>
-      <name>ℐ [Web]</name>
-      <name>ℕ [Media]</name>
-      <name>⌘ [External]</name>
+      <name> [Terminal]</name>
+      <name> [Web]</name>
+      <name> [Media]</name>
+      <name> [Deep Work]</name>
+      <name> [Deep Work]</name>
+      <name> [Deep Work]</name>
+      <name> [External]</name>
     </names>
   </desktops>
   
@@ -142,6 +145,9 @@
     <keybind key="W-2"><action name="GoToDesktop" to="2"/></keybind>
     <keybind key="W-3"><action name="GoToDesktop" to="3"/></keybind>
     <keybind key="W-4"><action name="GoToDesktop" to="4"/></keybind>
+    <keybind key="W-5"><action name="GoToDesktop" to="5"/></keybind>
+    <keybind key="W-6"><action name="GoToDesktop" to="6"/></keybind>
+    <keybind key="W-7"><action name="GoToDesktop" to="7"/></keybind>
 
     <keybind key="W-p">
       <action name="Execute" command="/usr/lib/syn-os/screenshot.zsh region"/>

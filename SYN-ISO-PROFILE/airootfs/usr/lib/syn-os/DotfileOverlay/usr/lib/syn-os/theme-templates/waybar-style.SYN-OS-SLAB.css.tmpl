@@ -26,7 +26,7 @@ window#waybar.hidden { opacity: 0.2; }
 /* See waybar-style.css.tmpl's comment on this same rule for why
    background: inherit is used instead of a plain background-color. */
 #taskbar { padding: 0 6px; }
-#taskbar button {
+#taskbar button, #workspaces button {
   padding: 0 10px;
   margin: 3px 2px;
   background-color: @syn_panel;
@@ -34,23 +34,23 @@ window#waybar.hidden { opacity: 0.2; }
   border-radius: 0;
   box-shadow: none;
 }
-#taskbar button:hover { background: @syn_panel_hover; border-color: @syn_accent_dim; }
-#taskbar button.active { background-color: @syn_panel; border-color: @syn_accent; box-shadow: none; }
-#taskbar button.urgent { background-color: @syn_accent; border-color: @syn_accent; animation: blink 0.5s steps(12) infinite alternate; }
+#taskbar button:hover, #workspaces button:hover { background: @syn_panel_hover; border-color: @syn_accent_dim; }
+#taskbar button.active, #workspaces button.active { background-color: @syn_panel; border-color: @syn_accent; box-shadow: none; }
+#taskbar button.urgent, #workspaces button.urgent { background-color: @syn_accent; border-color: @syn_accent; animation: blink 0.5s steps(12) infinite alternate; }
 
-#workspaces, #clock, #battery, #custom-hum, #custom-speak, #custom-cpu, #custom-mem, #temperature, #custom-disk,
+#workspaces, #clock, #battery, #custom-hum, #custom-syncast, #custom-speak, #custom-cpu, #custom-mem, #temperature, #custom-disk,
 #network, #pulseaudio, #backlight, #custom-vpn, #custom-ssh, #custom-synshare, #custom-power {
   padding: 0 14px;
   margin: 3px 2px;
   border: 2px solid @syn_bg_alt;
 }
 
-#custom-hum, #custom-speak, #custom-cpu, #custom-mem, #temperature, #custom-disk, #network, #pulseaudio, #backlight,
+#custom-hum, #custom-syncast, #custom-speak, #custom-cpu, #custom-mem, #temperature, #custom-disk, #network, #pulseaudio, #backlight,
 #custom-synshare, #custom-power, #clock, #battery {
   background-color: @syn_panel;
 }
 
-#clock:hover, #battery:hover, #custom-hum:hover, #custom-speak:hover, #custom-cpu:hover, #custom-mem:hover, #network:hover, #pulseaudio:hover,
+#clock:hover, #battery:hover, #custom-hum:hover, #custom-syncast:hover, #custom-speak:hover, #custom-cpu:hover, #custom-mem:hover, #network:hover, #pulseaudio:hover,
 #custom-disk:hover, #temperature:hover, #custom-synshare:hover, #custom-power:hover {
   background-color: @syn_panel_hover;
   border-color: @syn_accent_dim;
@@ -108,6 +108,10 @@ window#waybar.hidden { opacity: 0.2; }
    accent while it's listening */
 #custom-hum.off { color: @syn_accent_dim; }
 #custom-hum.on { color: @syn_accent; }
+/* custom/syncast, the SYN-CAST button (only on machines that run
+   SYN-CORP): same box, dim while SYN-CORP is down */
+#custom-syncast.off { color: @syn_accent_dim; }
+#custom-syncast.on { color: @syn_accent; }
 
 /* custom/speak, the read-aloud button: boxed like its neighbours; lit and
    pulsing while a voice reads, dim when no voices are installed. */

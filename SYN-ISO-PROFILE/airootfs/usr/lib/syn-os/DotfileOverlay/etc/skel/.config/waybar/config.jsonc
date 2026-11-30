@@ -4,6 +4,7 @@
 
   "modules-left": [
     "custom/glyph",
+    "ext/workspaces",
     "wlr/taskbar"
   ],
 
@@ -271,8 +272,35 @@
     "tooltip": false
   },
 
+  // The desktops, an icon each (as SYN-WIN's bar has them, and tint2 did
+  // before it): click one to go there, scroll over them to step through,
+  // the one in view marked like the focused window is. Each desktop's
+  // name in labwc's rc.xml <desktops> starts with its icon, so labwc's
+  // own switcher and window menu show the same one; the lines here must
+  // match those names exactly ("default" covers any that have none).
+  // labwc lists them in rc.xml order, which sort-by-name would undo.
+  // A reload signal (SIGUSR2) does not pick up changed icons here:
+  // restart waybar after editing them.
+  "ext/workspaces": {
+    "format": "{icon}",
+    "format-icons": {
+      " [Terminal]": "",
+      " [Web]": "",
+      " [Media]": "",
+      " [Deep Work]": "",
+      " [Deep Work]": "",
+      " [Deep Work]": "",
+      " [External]": "",
+      "default": ""
+    },
+    "on-click": "activate",
+    "sort-by-name": false,
+    "sort-by-coordinates": false,
+    "all-outputs": false
+  },
+
   // wlr-foreign-toplevel-management has no per-desktop concept, only
-  // per-output — so this lists every open window across all 4 LabWC
+  // per-output — so this lists every open window across all 7 LabWC
   // desktops, not just the focused one. all-outputs: false at least
   // scopes it to this monitor.
   "wlr/taskbar": {
