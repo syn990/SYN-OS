@@ -45,6 +45,6 @@ private:
   QLabel *m_down, *m_up, *m_connCount, *m_hostCount, *m_status;
   QToolButton *m_pause, *m_auto, *m_names, *m_geoButton;
   QNetworkAccessManager *m_net = nullptr;
-  bool m_fetching = false;
+  bool m_fetching = false, m_refreshing = false;
   QString m_said;
 };

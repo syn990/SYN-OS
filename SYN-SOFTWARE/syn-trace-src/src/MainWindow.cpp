@@ -219,7 +219,10 @@ MainWindow::MainWindow(Engine *engine, GeoIp *geo, QWidget *parent)
   connect(m_hostView->selectionModel(), &QItemSelectionModel::selectionChanged, this, [this] {
     const auto rows = m_hostView->selectionModel()->selectedRows();
     m_engine->select(rows.isEmpty() ? QString() : m_hosts->ipAt(m_hostSort->mapToSource(rows.first()).row()));
-    refresh();
+    // Not from here: the selection also changes while the table is in
+    // the middle of taking new rows (a re-sort moves the selected one),
+    // and the models can't be refreshed from inside their own refresh.
+    QMetaObject::invokeMethod(this, &MainWindow::refresh, Qt::QueuedConnection);
   });
   connect(m_hopView->selectionModel(), &QItemSelectionModel::currentRowChanged, this,
           [this](const QModelIndex &cur) { m_map->setHighlightHop(cur.isValid() ? cur.row() + 1 : 0); });
@@ -275,7 +278,10 @@ void MainWindow::selectFarthest() {
 }
 
 void MainWindow::refresh() {
+  if (m_refreshing) return;
+  m_refreshing = true;
   m_hosts->refresh();
+  m_refreshing = false;
   const HostRow *sel = m_engine->host(m_engine->selected());
   m_hops->setHops(sel ? sel->hops : QList<Hop>());
   m_map->setData(m_engine->hosts(), m_engine->selected(), m_engine->home());
