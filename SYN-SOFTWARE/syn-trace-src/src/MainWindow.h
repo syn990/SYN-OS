@@ -9,6 +9,7 @@
 class HopModel;
 class HostModel;
 class MapView;
+class Sound;
 class QLabel;
 class QNetworkAccessManager;
 class QSortFilterProxyModel;
@@ -31,6 +32,7 @@ protected:
 private:
   void refresh();
   void selectHost(const QString &ip);
+  void onEvent(Engine::Event what, const QString &ip, int n);
   void fetchGeoIp();
   void say(const QString &text);
 
@@ -43,7 +45,8 @@ private:
   MapView *m_map;
   QSplitter *m_hsplit, *m_vsplit;
   QLabel *m_down, *m_up, *m_connCount, *m_hostCount, *m_status;
-  QToolButton *m_pause, *m_auto, *m_names, *m_geoButton;
+  QToolButton *m_pause, *m_auto, *m_names, *m_soundButton, *m_geoButton;
+  Sound *m_sound;
   QNetworkAccessManager *m_net = nullptr;
   bool m_fetching = false, m_refreshing = false;
   QString m_said;

@@ -102,8 +102,19 @@ public:
 
   void shutdown();
 
+  // Things that happen, for whoever wants to say so (Sound.h).
+  enum Event {
+    HostAppeared,    // a host this machine wasn't connected to
+    HostLeft,        // one it no longer is, gone from the list
+    HopFound,        // n: a hop of ip's route answered for the first time
+    RouteReached,    // n: ip itself answered for the first time, n hops out
+    RouteUnreached,  // ip's route is traced and ip doesn't answer
+    ProbeLost,       // ip, which does answer, didn't this time
+  };
+
 signals:
   void updated();
+  void event(Engine::Event what, const QString &ip, int n);
 
 private:
   void tick();

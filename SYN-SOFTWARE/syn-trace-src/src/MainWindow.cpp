@@ -2,6 +2,7 @@
 
 #include "MapView.h"
 #include "Models.h"
+#include "Sound.h"
 #include "Syn.h"
 
 #include <QCloseEvent>
@@ -154,6 +155,19 @@ MainWindow::MainWindow(Engine *engine, GeoIp *geo, QWidget *parent)
                      m_engine->setNames(on);
                      QSettings().setValue(QStringLiteral("names"), on);
                    });
+  m_sound = new Sound(this);
+  m_soundButton = button(tr("SOUND"),
+                         m_sound->available()
+                             ? tr("Hear it (M): a blip for a new host, a tick per hop as the selected route is found,\n"
+                                  "two notes when it reaches the host, a low one for a lost probe or a host that doesn't answer.")
+                             : tr("No sound: none of pw-play, paplay or aplay is installed."),
+                         true, [this](bool on) {
+                           m_sound->setOn(on);
+                           QSettings().setValue(QStringLiteral("sound"), on);
+                         });
+  m_soundButton->setEnabled(m_sound->available());
+  m_soundButton->setChecked(m_sound->available() && s.value(QStringLiteral("sound"), true).toBool());
+  m_sound->setOn(m_soundButton->isChecked());
   button(tr("RETRACE"), tr("Trace the selected host's route from nothing (F5)"), false, [this](bool) { m_engine->retrace(); });
   button(tr("WORLD"), tr("Show the whole map (W)"), false, [this](bool) { m_map->fitWorld(); });
   button(tr("ROUTE"), tr("Fit the selected route (F, or double click the map)"), false, [this](bool) { m_map->fitRoute(); });
@@ -231,8 +245,10 @@ MainWindow::MainWindow(Engine *engine, GeoIp *geo, QWidget *parent)
     if (ttl >= 1 && ttl <= m_hops->rowCount()) m_hopView->setCurrentIndex(m_hops->index(ttl - 1, 0));
   });
   connect(engine, &Engine::updated, this, &MainWindow::refresh);
+  connect(engine, &Engine::event, this, &MainWindow::onEvent);
 
   new QShortcut(QKeySequence(Qt::Key_Space), this, [this] { m_pause->click(); });
+  new QShortcut(QKeySequence(Qt::Key_M), this, [this] { m_soundButton->click(); });
   new QShortcut(QKeySequence(Qt::Key_F5), this, [this] { m_engine->retrace(); });
   new QShortcut(QKeySequence(Qt::Key_W), this, [this] { m_map->fitWorld(); });
   new QShortcut(QKeySequence(Qt::Key_F), this, [this] { m_map->fitRoute(); });
@@ -260,6 +276,26 @@ void MainWindow::selectHost(const QString &ip) {
   const QModelIndex i = m_hostSort->mapFromSource(m_hosts->index(row, 0));
   m_hostView->setCurrentIndex(i);
   m_hostView->scrollTo(i);
+}
+
+// The selected route is the one heard in full; the rest of the machine
+// is a blip when a host appears and a faint one when its route is found.
+void MainWindow::onEvent(Engine::Event what, const QString &ip, int n) {
+  const bool selected = ip == m_engine->selected();
+  switch (what) {
+  case Engine::HostAppeared: m_sound->play(Sound::Appeared); break;
+  case Engine::HostLeft: m_sound->play(Sound::Left); break;
+  case Engine::HopFound:
+    if (selected) m_sound->play(Sound::Hop, n);
+    break;
+  case Engine::RouteReached: m_sound->play(selected ? Sound::Reached : Sound::ReachedOther); break;
+  case Engine::RouteUnreached:
+    if (selected) m_sound->play(Sound::Unreached);
+    break;
+  case Engine::ProbeLost:
+    if (selected) m_sound->play(Sound::Lost);
+    break;
+  }
 }
 
 void MainWindow::selectFarthest() {

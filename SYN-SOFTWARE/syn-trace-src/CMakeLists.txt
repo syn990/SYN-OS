@@ -24,6 +24,7 @@ add_executable(syn-trace
   src/Syn.cpp src/Syn.h
   src/Models.cpp src/Models.h
   src/MapView.cpp src/MapView.h
+  src/Sound.cpp src/Sound.h
   src/MainWindow.cpp src/MainWindow.h
   resources/syn-trace.qrc
 )

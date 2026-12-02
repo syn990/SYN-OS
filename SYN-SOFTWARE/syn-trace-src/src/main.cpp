@@ -68,7 +68,11 @@ int main(int argc, char **argv) {
 #ifdef SYN_TRACE_TEST
   // A picture is taken without touching what the real window remembers
   // (its size, the buttons): the settings go to the data dir.
-  if (shot) QSettings::setPath(QSettings::NativeFormat, QSettings::UserScope, dataDir + QStringLiteral("/shot-settings"));
+  // And it is taken in silence.
+  if (shot) {
+    QSettings::setPath(QSettings::NativeFormat, QSettings::UserScope, dataDir + QStringLiteral("/shot-settings"));
+    QSettings().setValue(QStringLiteral("sound"), false);
+  }
   if (args.isSet(QStringLiteral("theme"))) {
     QPalette pal;
     if (Syn::useTheme(args.value(QStringLiteral("theme")), &pal)) QApplication::setPalette(pal);

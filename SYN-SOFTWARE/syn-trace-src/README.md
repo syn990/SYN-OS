@@ -54,6 +54,7 @@ library, and no root.
 | `W` | The whole world |
 | `F5` | Trace the selected route again from nothing |
 | `Space` | Pause: nothing read, nothing sent |
+| `M` | Sound on / off |
 | `Ctrl+Q` | Quit |
 
 **AUTO** traces every host as it appears (three at a time, three probes
@@ -61,6 +62,22 @@ a hop). Off, only the selected host is traced. **NAMES** asks the
 system's DNS for the name of each address; off, nothing is asked.
 
 One instance runs: started again, it raises the window that's there.
+
+## Sound
+
+**SOUND** (`M`) is on to begin with. A blip when a host appears, a
+fainter falling one when it leaves the list. For the selected route: a
+tick as each hop is found, a semitone higher per hop, so a route is
+heard climbing away (`F5` plays it again from the start); two notes
+when the host itself answers; a low note if it never does, and a low
+thud when a host that does answer misses a probe. Other hosts' routes
+finishing are a faint high tick. Events that come together are played
+one after another; forty hosts appearing at once are one blip.
+
+The tones are made by the program and played with PipeWire's `pw-play`
+(`paplay` or `aplay` where that isn't installed; with none, the button
+is off). `volume=0..100` in `~/.config/syn-os/syn-trace.conf` sets how
+loud, 50 unless it says.
 
 ## What it reads and what it sends
 
@@ -119,7 +136,7 @@ pressed and confirmed.
 
 ## What it keeps
 
-Window size and the AUTO and NAMES buttons, in
+Window size and the AUTO, NAMES and SOUND buttons, in
 `~/.config/syn-os/syn-trace.conf`. No history of connections is written
 anywhere.
 
@@ -130,7 +147,8 @@ cmake -B build -S . -DCMAKE_BUILD_TYPE=Release
 cmake --build build
 ```
 
-Needs `qt6-base`, `libmaxminddb`, `zlib`. Linux only: the socket list
+Needs `qt6-base`, `libmaxminddb`, `zlib`; `pw-play` (pipewire) at run time
+for sound. Linux only: the socket list
 and the error queue are Linux's. `-DSYN_TRACE_TEST=ON` adds what the
 pictures here were taken with: `--shot FILE` saves a picture of the
 window and leaves (`--shot-after SECONDS`, `--shot-size WxH`), and
@@ -154,6 +172,7 @@ country from the 1:50m countries.
 | `src/GeoIp.*` | Address to place and to network |
 | `src/World.*` | Coastlines and country points |
 | `src/MapView.*` | The map, throughput, answer time by hop |
+| `src/Sound.*` | The tones, and playing them |
 | `src/Models.*` | The two tables |
 | `src/MainWindow.*` | The window, the GeoIP fetch |
 | `src/Syn.*` | Theme colours; how sizes, speeds and times are written |

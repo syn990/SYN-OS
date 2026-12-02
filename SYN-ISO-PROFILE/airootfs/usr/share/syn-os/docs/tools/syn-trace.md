@@ -40,6 +40,15 @@ numbered hop to find it in the list. `Esc` selects nothing again.
 - `F`, or a double click, fits the selected route. `W` shows the world.
 - `F5` traces the selected route again from the start.
 - `Space` pauses everything.
+- `M` turns the sound on and off.
+
+## What you hear
+
+A blip when your machine connects to a new host. Select a host and its
+route is heard as it's found: a tick for each hop, each a little higher
+than the last, then two notes when the host itself answers. `F5` plays
+it again from the start. A low note means the host never answers; a low
+thud means it missed one. The **SOUND** button silences all of it.
 
 ## The buttons
 

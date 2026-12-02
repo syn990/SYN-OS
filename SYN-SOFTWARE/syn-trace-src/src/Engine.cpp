@@ -268,8 +268,11 @@ void Engine::onRound(const QString &ip, const QList<ProbeResult> &results, bool 
     Hop &hop = h->hops[p.ttl - 1];
     ++hop.sent;
     hop.last = p.ms;
-    if (p.ms < 0) continue;
-    ++hop.recv;
+    if (p.ms < 0) {
+      if (hop.dest) emit event(ProbeLost, ip, p.ttl);
+      continue;
+    }
+    if (++hop.recv == 1) emit event(HopFound, ip, p.ttl);
     hop.sum += p.ms;
     hop.best = hop.best < 0 ? p.ms : qMin(hop.best, p.ms);
     hop.worst = qMax(hop.worst, p.ms);
@@ -285,8 +288,10 @@ void Engine::onRound(const QString &ip, const QList<ProbeResult> &results, bool 
       lookupName(p.from);
     }
   }
+  const HostRow::State before = h->state;
   if (reachedAt) {
     h->hops.resize(reachedAt);
+    if (!h->everReached) emit event(RouteReached, ip, reachedAt);
     h->everReached = true;
     h->misses = 0;
   } else {
@@ -296,6 +301,7 @@ void Engine::onRound(const QString &ip, const QList<ProbeResult> &results, bool 
   }
   if (h->everReached && h->misses < 3) h->state = HostRow::Reached;
   else h->state = h->rounds >= 2 ? HostRow::Unreached : HostRow::Tracing;
+  if (h->state == HostRow::Unreached && before != HostRow::Unreached) emit event(RouteUnreached, ip, int(h->hops.size()));
 
   if (!m_homeFixed) findHome();
   judge(*h);
@@ -341,6 +347,7 @@ void Engine::tick() {
       m_hosts << fresh;
       h = &m_hosts.last();
       lookupName(c.remote);
+      emit event(HostAppeared, c.remote, 0);
     }
     ++h->conns;
     h->live = true;
@@ -373,6 +380,7 @@ void Engine::tick() {
     m_down += h.rateIn;
     m_up += h.rateOut;
     if (!h.live && now - h.lastSeen > kKeepMs && h.ip != m_selected && !m_traces.contains(h.ip)) {
+      emit event(HostLeft, h.ip, 0);
       m_hosts.removeAt(i);
       removed = true;
     }
