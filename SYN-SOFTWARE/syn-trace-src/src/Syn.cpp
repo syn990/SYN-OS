@@ -2,6 +2,7 @@
 
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QHash>
 #include <QRegularExpression>
 
@@ -11,16 +12,59 @@ QColor g_accentDim, g_urgent;
 
 QString g_forced;   // useTheme()'s, instead of the current theme
 
-QString themeDir() { return QDir::homePath() + QStringLiteral("/.config/syn-os/"); }
+// The folder the themes are in and the file naming the current one.
+// SYN-OS: ~/.config/syn-os/themes and current-theme beside it. Windows:
+// SYN-WIN's shell (themes\ and .state\current-theme), found as SYN-SHELL
+// finds it: %SYN_WIN_SHELL%, else %USERPROFILE%\SYN-WIN\shell, else
+// %USERPROFILE%\SYN-OS-WINDOWS; "" for both when there is none.
+#ifdef Q_OS_WIN
+QString winRoot() {
+  const QString env = qEnvironmentVariable("SYN_WIN_SHELL");
+  if (!env.isEmpty()) return QDir::fromNativeSeparators(env);
+  for (const QString &dir : {QDir::homePath() + QStringLiteral("/SYN-WIN/shell"),
+                             QDir::homePath() + QStringLiteral("/SYN-OS-WINDOWS")})
+    if (QFileInfo::exists(dir + QStringLiteral("/.state/current-theme"))) return dir;
+  return QString();
+}
+QString themesDir() {
+  const QString root = winRoot();
+  return root.isEmpty() ? QString() : root + QStringLiteral("/themes/");
+}
+QString currentFile() {
+  const QString root = winRoot();
+  return root.isEmpty() ? QString() : root + QStringLiteral("/.state/current-theme");
+}
+#else
+QString themesDir() { return QDir::homePath() + QStringLiteral("/.config/syn-os/themes/"); }
+QString currentFile() { return QDir::homePath() + QStringLiteral("/.config/syn-os/current-theme"); }
+#endif
+
+// A file's text without the byte-order mark Windows PowerShell starts
+// one with.
+QString readText(QFile &f) {
+  QString text = QString::fromUtf8(f.readAll());
+  if (text.startsWith(QChar(0xFEFF))) text.remove(0, 1);
+  return text;
+}
+
+QString currentName() {
+  QFile cur(currentFile());
+  if (cur.fileName().isEmpty() || !cur.open(QIODevice::ReadOnly)) return QString();
+  return readText(cur).trimmed();
+}
 
 // A theme file's colours by key (SYN_BG, SYN_ACCENT, ...).
 QHash<QString, QColor> readTheme(const QString &name) {
   QHash<QString, QColor> out;
-  QFile theme(themeDir() + QStringLiteral("themes/") + name + QStringLiteral(".theme"));
-  if (name.isEmpty() || !theme.open(QIODevice::ReadOnly)) return out;
-  static const QRegularExpression line(QStringLiteral("^(SYN_[A-Z_]+)=\"(#[0-9a-fA-F]{6})\""));
-  while (!theme.atEnd()) {
-    const auto m = line.match(QString::fromUtf8(theme.readLine()));
+  const QString dir = themesDir();
+  QFile theme(dir + name + QStringLiteral(".theme"));
+  if (dir.isEmpty() || name.isEmpty() || name.contains(QLatin1Char('/')) || name.contains(QLatin1Char('\\')) ||
+      !theme.open(QIODevice::ReadOnly))
+    return out;
+  static const QRegularExpression line(QStringLiteral("^\\s*(SYN_[A-Z_]+)=\"(#[0-9a-fA-F]{6})\""));
+  const QStringList lines = readText(theme).split(QLatin1Char('\n'));
+  for (const QString &l : lines) {
+    const auto m = line.match(l);
     if (m.hasMatch()) out.insert(m.captured(1), QColor(m.captured(2)));
   }
   return out;
@@ -29,41 +73,66 @@ QHash<QString, QColor> readTheme(const QString &name) {
 void loadExtras() {
   g_loaded = true;
   g_accentDim = g_urgent = QColor();
-  QString name = g_forced;
-  if (name.isEmpty()) {
-    QFile cur(themeDir() + QStringLiteral("current-theme"));
-    if (!cur.open(QIODevice::ReadOnly)) return;
-    name = QString::fromUtf8(cur.readAll()).trimmed();
-  }
-  const auto colours = readTheme(name);
+  const auto colours = readTheme(g_forced.isEmpty() ? currentName() : g_forced);
   g_accentDim = colours.value(QStringLiteral("SYN_ACCENT_DIM"));
   g_urgent = colours.value(QStringLiteral("SYN_URGENT"));
+}
+
+// The palette qt6ct makes of a theme: SYN-OS's qt6ct-colors template,
+// role by role in QPalette::ColorRole order (WindowText ..
+// PlaceholderText); the last is the accent at half alpha.
+bool paletteOf(const QHash<QString, QColor> &theme, QPalette *out) {
+  if (!theme.contains(QStringLiteral("SYN_BG")) || !theme.contains(QStringLiteral("SYN_ACCENT"))) return false;
+  static const char *const active[] = {
+      "SYN_TEXT", "SYN_PANEL", "SYN_PANEL_HOVER", "SYN_PANEL", "SYN_BG_ALT", "SYN_BORDER",
+      "SYN_TEXT", "SYN_TEXT", "SYN_TEXT", "SYN_BG_ALT", "SYN_BG", "SYN_BG_ALT",
+      "SYN_ACCENT", "SYN_TEXT", "SYN_ACCENT", "SYN_ACCENT_DIM", "SYN_BG_ALT", "SYN_TEXT",
+      "SYN_BG_ALT", "SYN_TEXT", "SYN_ACCENT",
+  };
+  static const char *const disabled[] = {
+      "SYN_BORDER", "SYN_PANEL", "SYN_PANEL_HOVER", "SYN_PANEL", "SYN_BG_ALT", "SYN_BORDER",
+      "SYN_BORDER", "SYN_BORDER", "SYN_BORDER", "SYN_BG_ALT", "SYN_BG", "SYN_BG_ALT",
+      "SYN_ACCENT_DIM", "SYN_BORDER", "SYN_ACCENT_DIM", "SYN_ACCENT_DIM", "SYN_BG_ALT", "SYN_BORDER",
+      "SYN_BG_ALT", "SYN_BORDER", "SYN_ACCENT",
+  };
+  QPalette pal;
+  for (int r = 0; r < 21; ++r) {
+    const auto role = QPalette::ColorRole(r);
+    if (role == QPalette::NoRole) continue;
+    QColor a = theme.value(QLatin1String(active[r])), d = theme.value(QLatin1String(disabled[r]));
+    if (role == QPalette::PlaceholderText) {
+      a.setAlpha(0x80);
+      d.setAlpha(0x80);
+    }
+    pal.setColor(QPalette::Active, role, a);
+    pal.setColor(QPalette::Inactive, role, a);
+    pal.setColor(QPalette::Disabled, role, d);
+  }
+  // A 21-colour scheme has no accent of its own: it's the highlight.
+  for (const auto group : {QPalette::Active, QPalette::Inactive, QPalette::Disabled})
+    pal.setColor(group, QPalette::Accent, pal.color(group, QPalette::Highlight));
+  *out = pal;
+  return true;
 }
 }  // namespace
 
 bool Syn::useTheme(const QString &name, QPalette *out) {
-  const auto c = readTheme(name);
-  if (!c.contains(QStringLiteral("SYN_BG")) || !c.contains(QStringLiteral("SYN_ACCENT"))) return false;
+  if (!paletteOf(readTheme(name), out)) return false;
   g_forced = name;
   loadExtras();
-  const QColor bg = c.value(QStringLiteral("SYN_BG")), text = c.value(QStringLiteral("SYN_TEXT"));
-  const QColor border = c.value(QStringLiteral("SYN_BORDER"));
-  QPalette p;
-  for (auto role : {QPalette::Window, QPalette::ToolTipBase}) p.setColor(role, bg);
-  for (auto role : {QPalette::Base, QPalette::AlternateBase}) p.setColor(role, c.value(QStringLiteral("SYN_BG_ALT")));
-  for (auto role : {QPalette::WindowText, QPalette::Text, QPalette::ButtonText, QPalette::ToolTipText})
-    p.setColor(role, text);
-  p.setColor(QPalette::Button, c.value(QStringLiteral("SYN_PANEL")));
-  p.setColor(QPalette::Light, c.value(QStringLiteral("SYN_PANEL_HOVER")));
-  p.setColor(QPalette::Highlight, c.value(QStringLiteral("SYN_ACCENT")));
-  p.setColor(QPalette::HighlightedText, QColor(Qt::white));
-  for (auto role : {QPalette::Mid, QPalette::Dark, QPalette::Midlight, QPalette::PlaceholderText})
-    p.setColor(role, border);
-  p.setColor(QPalette::Shadow, bg);
-  for (auto role : {QPalette::WindowText, QPalette::Text, QPalette::ButtonText})
-    p.setColor(QPalette::Disabled, role, border);
-  *out = p;
   return true;
+}
+
+bool Syn::currentPalette(QPalette *out) { return paletteOf(readTheme(currentName()), out); }
+
+QStringList Syn::themeFiles() {
+  QStringList files;
+  const QString dir = themesDir();
+  if (dir.isEmpty()) return files;
+  files << currentFile();
+  const QStringList themes = QDir(dir).entryList({QStringLiteral("*.theme")});
+  for (const QString &t : themes) files << dir + t;
+  return files;
 }
 
 void Syn::reload() { loadExtras(); }

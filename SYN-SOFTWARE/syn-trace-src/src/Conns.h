@@ -6,6 +6,9 @@
 // reads); nothing is captured off the wire and no root is needed. The
 // program is found by its open sockets in /proc, which shows this
 // user's programs only: a connection of another user's has no name.
+//
+// On Windows (Conns_win.cpp) the same from the system's TCP table: no
+// UDP, and bytes only for an administrator.
 #pragma once
 
 #include <QHash>
@@ -14,7 +17,7 @@
 
 struct Conn {
   quint64 id = 0;         // the kernel's own number for the socket
-  quint32 inode = 0;      // what /proc calls it
+  quint32 inode = 0;      // what /proc calls it; on Windows, the owning process
   bool udp = false;
   QString local, remote;  // addresses
   quint16 lport = 0, rport = 0;
@@ -32,6 +35,6 @@ private:
   void dump(int family, int protocol, QList<Conn> *out, QList<quint32> *inodes);
   void findOwners(const QList<quint32> &inodes);
 
-  QHash<quint32, QString> m_owner;   // socket inode -> program
+  QHash<quint32, QString> m_owner;   // socket inode (Windows: process) -> program
   qint64 m_lastScan = 0;
 };

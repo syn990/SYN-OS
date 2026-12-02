@@ -1,0 +1,6 @@
+// SYN-TRACE's Windows resources. Its manifest (resource 1 of type 24,
+// RT_MANIFEST), which makes UTF-8 the code page (see syn-trace.manifest),
+// and its icon, syn-trace.svg drawn at every size (tools/make-ico.py);
+// IDI_ICON1 is the name Qt takes the window's icon from by default.
+1 24 "syn-trace.manifest"
+IDI_ICON1 ICON "syn-trace.ico"

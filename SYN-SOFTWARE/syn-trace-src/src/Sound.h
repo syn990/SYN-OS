@@ -5,9 +5,9 @@
 //
 // The sounds are short tones made here and written once as .wav files to
 // a temporary folder; each is played by PipeWire's pw-play (paplay or
-// aplay where that isn't there). Events that come together are played
-// one after another, so a route found in one go is still heard hop by
-// hop.
+// aplay where that isn't there), on Windows by its own PlaySound. Events
+// that come together are played one after another, so a route found in
+// one go is still heard hop by hop.
 #pragma once
 
 #include <QObject>

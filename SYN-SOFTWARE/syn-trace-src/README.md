@@ -148,13 +148,48 @@ cmake --build build
 ```
 
 Needs `qt6-base`, `libmaxminddb`, `zlib`; `pw-play` (pipewire) at run time
-for sound. Linux only: the socket list
-and the error queue are Linux's. `-DSYN_TRACE_TEST=ON` adds what the
+for sound. `-DSYN_TRACE_TEST=ON` adds what the
 pictures here were taken with: `--shot FILE` saves a picture of the
 window and leaves (`--shot-after SECONDS`, `--shot-size WxH`), and
 `--theme NAME` draws in a SYN theme that isn't the active one.
 `SYN_TRACE_MASK=1` hides most of each address and all names. With
 `QT_QPA_PLATFORM=offscreen` no window shows.
+
+## Windows
+
+The same window, built from the same source; what Linux is asked for the
+connections and the probes, Windows is asked its own way
+(`src/Conns_win.cpp`, `src/Tracer_win.cpp`).
+
+```
+.\build-windows.ps1 -Zip        # on Windows, with MSYS2
+./build-windows.sh -z            # on SYN-OS, the same toolchain under wine
+```
+
+Either leaves a folder with `syn-trace.exe` and every DLL it needs; copy
+it anywhere and run it. No installer, no administrator.
+
+What differs:
+
+- **TCP only.** Windows lists UDP sockets without who they talk to, so
+  there are no UDP hosts.
+- **Bytes need an administrator.** A connection's byte counters are
+  theirs alone; started as one, ↓ ↑ and TOTAL count from when SYN-TRACE
+  first sees a connection. Started normally those columns stay empty and
+  the list isn't ordered by traffic.
+- **Probes** are ICMP echoes through Windows' own ICMP service (what
+  `tracert` uses).
+- **Theme and font** come from SYN-WIN, found as SYN-SHELL finds it
+  (`%SYN_WIN_SHELL%`, else `%USERPROFILE%\SYN-WIN\shell`), and follow a
+  theme switch; without SYN-WIN it wears Qt's own colours.
+- **Settings** are in `%APPDATA%\syn-os\syn-trace.ini`, the databases in
+  `%LOCALAPPDATA%\syn-trace`.
+- **Sound** is played by Windows itself, one tone after another.
+
+Under wine the build runs and draws, lists wine's own connections and
+counts hops, but wine reports every hop as the destination's address, so
+routes have only been seen whole on Linux. It has not yet been run on a
+real Windows.
 
 ## The map data
 
@@ -166,8 +201,8 @@ country from the 1:50m countries.
 
 | File | What |
 |---|---|
-| `src/Conns.*` | The kernel's socket list: connections, bytes, owners |
-| `src/Tracer.*` | One route: the probes, a thread per route |
+| `src/Conns.*` | The kernel's socket list: connections, bytes, owners (`Conns_win.cpp`: Windows' TCP table) |
+| `src/Tracer.*` | One route: the probes, a thread per route (`Tracer_win.cpp`: Windows' ICMP service) |
 | `src/Engine.*` | Hosts from connections, which routes run, the place check |
 | `src/GeoIp.*` | Address to place and to network |
 | `src/World.*` | Coastlines and country points |

@@ -8,6 +8,8 @@
 //     the user one (net.ipv4.ping_group_range), the answers read from
 //     the socket's error queue (IP_RECVERR);
 //   - otherwise UDP to the ports traceroute uses, read the same way.
+// On Windows (Tracer_win.cpp) the probes are ICMP echoes sent through
+// the system's ICMP service, a request per hop limit.
 //
 // A Trace is a thread: it sends a round a second and reports each round.
 #pragma once

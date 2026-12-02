@@ -11,6 +11,7 @@
 #include <QColor>
 #include <QPalette>
 #include <QString>
+#include <QStringList>
 
 struct Syn {
   QColor bg, bgAlt, panel, hover, accent, accentDim, text, border, urgent;
@@ -23,6 +24,13 @@ struct Syn {
   // current theme is. For pictures of the window in a theme that isn't
   // the active one (--theme, test builds). False if there's no such theme.
   static bool useTheme(const QString &name, QPalette *out);
+  // The same palette of the current theme, for where there's no qt6ct
+  // to make it (Windows, where the theme is SYN-WIN's). False if no
+  // theme can be found.
+  static bool currentPalette(QPalette *out);
+  // The files a theme switch rewrites: the one naming the current theme,
+  // and the themes.
+  static QStringList themeFiles();
 };
 
 QString fmtSize(qint64 bytes);

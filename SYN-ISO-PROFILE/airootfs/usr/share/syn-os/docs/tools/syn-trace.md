@@ -84,3 +84,11 @@ a database on your machine, not online. Nothing is saved when you close
 it.
 
 It follows your theme, and changes with it while it's running.
+
+## On Windows
+
+The same program builds for Windows from the same source
+(`build-windows.sh` on SYN-OS, `build-windows.ps1` on Windows): a folder
+with `syn-trace.exe` to copy anywhere. There it shows TCP connections
+only, counts bytes only when started as an administrator, and takes its
+theme from SYN-WIN. See the README in `SYN-SOFTWARE/syn-trace-src`.

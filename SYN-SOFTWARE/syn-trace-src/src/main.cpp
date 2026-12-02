@@ -20,7 +20,12 @@
 #include <QStyleFactory>
 #include <QTimer>
 
+#ifdef Q_OS_WIN
+#include <QFileSystemWatcher>
+#include <QFontDatabase>
+#else
 #include <unistd.h>
+#endif
 
 int main(int argc, char **argv) {
   QApplication app(argc, argv);
@@ -28,6 +33,12 @@ int main(int argc, char **argv) {
   QApplication::setOrganizationName(QStringLiteral("syn-os"));
   QApplication::setApplicationVersion(QStringLiteral(SYN_TRACE_VERSION));
   QApplication::setDesktopFileName(QStringLiteral("syn-trace"));
+
+#ifdef Q_OS_WIN
+  // The settings in a file to open and edit, as on SYN-OS, not in the
+  // registry: %APPDATA%\syn-os\syn-trace.ini.
+  QSettings::setDefaultFormat(QSettings::IniFormat);
+#endif
 
   QCommandLineParser args;
   args.setApplicationDescription(
@@ -54,7 +65,12 @@ int main(int argc, char **argv) {
 #else
   const bool shot = false;
 #endif
-  const QString serverName = QStringLiteral("syn-trace-%1-%2").arg(getuid()).arg(qHash(dataDir), 0, 16);
+#ifdef Q_OS_WIN
+  const QString user = QString::number(qHash(qEnvironmentVariable("USERNAME")), 16);
+#else
+  const QString user = QString::number(getuid());
+#endif
+  const QString serverName = QStringLiteral("syn-trace-%1-%2").arg(user).arg(qHash(dataDir), 0, 16);
   if (!shot) {
     QLocalSocket other;
     other.connectToServer(serverName);
@@ -65,12 +81,35 @@ int main(int argc, char **argv) {
   }
 
   app.setStyle(QStyleFactory::create(QStringLiteral("Fusion")));
+#ifdef Q_OS_WIN
+  // What qt6ct sets on SYN-OS: Terminus and the active SYN theme's
+  // palette, here from SYN-WIN (see Syn.h), again on a theme switch,
+  // which the window takes as qt6ct's (a palette change). Without
+  // SYN-WIN the window keeps Qt's own colours.
+  if (QFontDatabase::hasFamily(QStringLiteral("Terminess Nerd Font")))
+    app.setFont(QFont(QStringLiteral("Terminess Nerd Font"), 9));
+  auto applyTheme = [] {
+    QPalette pal;
+    if (Syn::currentPalette(&pal)) QApplication::setPalette(pal);
+  };
+  applyTheme();
+  QFileSystemWatcher themeWatch(Syn::themeFiles());
+  QTimer themeSettle;
+  themeSettle.setSingleShot(true);
+  themeSettle.setInterval(200);   // a switch rewrites several files
+  QObject::connect(&themeWatch, &QFileSystemWatcher::fileChanged, &themeSettle, [&] {
+    // A file rewritten by rename leaves the watch: put it back.
+    themeWatch.addPaths(Syn::themeFiles());
+    themeSettle.start();
+  });
+  QObject::connect(&themeSettle, &QTimer::timeout, &app, applyTheme);
+#endif
 #ifdef SYN_TRACE_TEST
   // A picture is taken without touching what the real window remembers
   // (its size, the buttons): the settings go to the data dir.
   // And it is taken in silence.
   if (shot) {
-    QSettings::setPath(QSettings::NativeFormat, QSettings::UserScope, dataDir + QStringLiteral("/shot-settings"));
+    QSettings::setPath(QSettings::defaultFormat(), QSettings::UserScope, dataDir + QStringLiteral("/shot-settings"));
     QSettings().setValue(QStringLiteral("sound"), false);
   }
   if (args.isSet(QStringLiteral("theme"))) {
@@ -106,6 +145,7 @@ int main(int argc, char **argv) {
     QTimer::singleShot(secs * 1000, &window, [&] {
       window.grab().save(args.value(QStringLiteral("shot")));
       window.close();
+      QApplication::quit();   // not every platform plugin ends with its last window
     });
   }
 #endif

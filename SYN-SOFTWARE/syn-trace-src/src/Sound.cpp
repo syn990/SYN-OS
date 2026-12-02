@@ -1,9 +1,15 @@
 #include "Sound.h"
 
 #include <QFile>
+#include <QFileInfo>
 #include <QProcess>
 #include <QSettings>
 #include <QStandardPaths>
+
+#ifdef Q_OS_WIN
+#include <windows.h>
+#include <mmsystem.h>
+#endif
 
 #include <cmath>
 #include <cstdint>
@@ -60,10 +66,14 @@ bool writeWav(const QString &path, const std::vector<float> &samples, double vol
 }  // namespace
 
 Sound::Sound(QObject *parent) : QObject(parent) {
+#ifdef Q_OS_WIN
+  m_player = QStringLiteral("PlaySound");   // Windows' own; always there
+#else
   for (const char *name : {"pw-play", "paplay", "aplay"}) {
     m_player = QStandardPaths::findExecutable(QLatin1String(name));
     if (!m_player.isEmpty()) break;
   }
+#endif
   if (!m_dir.isValid()) m_player.clear();
   if (m_player.isEmpty()) return;
 
@@ -140,7 +150,16 @@ void Sound::next() {
   }
   const Item i = m_queue.takeFirst();
   m_last[i.kind].start();
+#ifdef Q_OS_WIN
+  // PlaySound plays one sound at a time, a new one cutting the last
+  // short: the next waits until this one is over.
+  const QString path = file(i.kind, i.step);
+  PlaySoundW(reinterpret_cast<const wchar_t *>(path.utf16()), nullptr, SND_FILENAME | SND_ASYNC | SND_NODEFAULT);
+  const qint64 ms = (QFileInfo(path).size() - 44) * 1000 / (kRate * 2);
+  m_timer.setInterval(int(qMax<qint64>(kGapMs, ms)));
+#else
   QStringList args;
   if (m_player.endsWith(QLatin1String("/aplay"))) args << QStringLiteral("-q");
   QProcess::startDetached(m_player, args << file(i.kind, i.step));
+#endif
 }
