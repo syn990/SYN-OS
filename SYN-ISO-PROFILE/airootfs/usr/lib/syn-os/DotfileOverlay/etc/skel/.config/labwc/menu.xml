@@ -101,6 +101,12 @@
         </action>
       </item>
 
+      <item label="  SYN-TORRENT">
+        <action name="Execute">
+          <command>syn-torrent</command>
+        </action>
+      </item>
+
       <item label="  SYN-MINECRAFT">
         <action name="Execute">
           <command>sh -c 'exec "$HOME/.local/bin/syn-minecraft"'</command>

@@ -114,6 +114,9 @@ desktopStack=(
   libvterm            # The terminal emulator library SYN-SHELL's shell area draws with
   syntax-highlighting # KDE's highlighting engine, for SYN-SHELL's code previews
   poppler             # pdftoppm and pdfinfo: SYN-SHELL's PDF previews
+  libtorrent-rasterbar # The BitTorrent library SYN-TORRENT is built on (it needs boost
+                      # to build, on the ISO build host only)
+  libmaxminddb        # Reads the GeoIP database SYN-TORRENT places its peers with
   featherpad          # Lightweight text editor for the LXQt desktop environment
 )
 

@@ -1,0 +1,6 @@
+<RCC>
+  <qresource prefix="/">
+    <file>world.txt</file>
+    <file>syn-torrent.svg</file>
+  </qresource>
+</RCC>

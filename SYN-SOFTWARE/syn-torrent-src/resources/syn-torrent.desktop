@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=SYN-TORRENT
+GenericName=BitTorrent Client
+Comment=Magnet links and torrents, with every peer on a map
+Exec=syn-torrent %U
+Icon=syn-torrent
+Categories=Network;FileTransfer;P2P;Qt;
+MimeType=x-scheme-handler/magnet;application/x-bittorrent;
+StartupNotify=true

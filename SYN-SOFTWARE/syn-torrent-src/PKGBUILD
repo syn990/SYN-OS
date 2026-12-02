@@ -1,0 +1,29 @@
+# Maintainer: William Hayward-Holland (Syntax990)
+pkgname=syn-torrent
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="SYN-TORRENT: magnet links and torrents in the SYN theme, every peer on a world map with its country and city (libtorrent-rasterbar, libmaxminddb)"
+arch=('x86_64')
+url="https://github.com/Syntax990/SYN-OS"
+license=('MIT')
+depends=('qt6-base' 'libtorrent-rasterbar' 'libmaxminddb' 'zlib')
+# boost: libtorrent's headers include it; boost-libs alone doesn't have them.
+makedepends=('cmake' 'pkgconf' 'boost')
+source=()
+sha256sums=()
+
+# No source=() entries: this builds from the sources next to this
+# PKGBUILD. makepkg still makes $srcdir ("src", next to this file), which
+# is this project's own src/, so every path is anchored on the
+# PKGBUILD's real location instead.
+_projdir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+build() {
+  cmake -B "$_projdir/build" -S "$_projdir" \
+    -DCMAKE_BUILD_TYPE=Release
+  cmake --build "$_projdir/build"
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install "$_projdir/build" --prefix /usr
+}
