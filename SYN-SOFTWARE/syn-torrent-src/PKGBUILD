@@ -4,7 +4,7 @@ pkgver=1.0.0
 pkgrel=1
 pkgdesc="SYN-TORRENT: magnet links and torrents in the SYN theme, every peer on a world map with its country and city (libtorrent-rasterbar, libmaxminddb)"
 arch=('x86_64')
-url="https://github.com/Syntax990/SYN-OS"
+url="https://github.com/syn990/SYN-TORRENT"
 license=('MIT')
 depends=('qt6-base' 'libtorrent-rasterbar' 'libmaxminddb' 'zlib')
 # boost: libtorrent's headers include it; boost-libs alone doesn't have them.
