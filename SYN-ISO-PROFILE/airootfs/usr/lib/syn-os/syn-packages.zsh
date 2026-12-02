@@ -116,7 +116,8 @@ desktopStack=(
   poppler             # pdftoppm and pdfinfo: SYN-SHELL's PDF previews
   libtorrent-rasterbar # The BitTorrent library SYN-TORRENT is built on (it needs boost
                       # to build, on the ISO build host only)
-  libmaxminddb        # Reads the GeoIP database SYN-TORRENT places its peers with
+  libmaxminddb        # Reads the GeoIP database SYN-TORRENT places its peers with,
+                      # and SYN-TRACE its routes
   featherpad          # Lightweight text editor for the LXQt desktop environment
 )
 

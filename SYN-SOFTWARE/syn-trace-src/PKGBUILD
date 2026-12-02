@@ -1,0 +1,28 @@
+# Maintainer: William Hayward-Holland (Syntax990)
+pkgname=syn-trace
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="SYN-TRACE: this machine's connections and the route each one takes, hop by hop on a world map (no root; libmaxminddb)"
+arch=('x86_64')
+url="https://github.com/syn990/SYN-TRACE"
+license=('MIT')
+depends=('qt6-base' 'libmaxminddb' 'zlib')
+makedepends=('cmake' 'pkgconf')
+source=()
+sha256sums=()
+
+# No source=() entries: this builds from the sources next to this
+# PKGBUILD. makepkg still makes $srcdir ("src", next to this file), which
+# is this project's own src/, so every path is anchored on the
+# PKGBUILD's real location instead.
+_projdir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+build() {
+  cmake -B "$_projdir/build" -S "$_projdir" \
+    -DCMAKE_BUILD_TYPE=Release
+  cmake --build "$_projdir/build"
+}
+
+package() {
+  DESTDIR="$pkgdir" cmake --install "$_projdir/build" --prefix /usr
+}

@@ -107,6 +107,12 @@
         </action>
       </item>
 
+      <item label="  SYN-TRACE">
+        <action name="Execute">
+          <command>syn-trace</command>
+        </action>
+      </item>
+
       <item label="  SYN-MINECRAFT">
         <action name="Execute">
           <command>sh -c 'exec "$HOME/.local/bin/syn-minecraft"'</command>

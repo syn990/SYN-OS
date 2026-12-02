@@ -1,0 +1,6 @@
+<RCC>
+  <qresource prefix="/">
+    <file>world.txt</file>
+    <file>syn-trace.svg</file>
+  </qresource>
+</RCC>

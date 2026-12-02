@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=SYN-TRACE
+GenericName=Connection Monitor
+Comment=This machine's connections, and the route each one takes, on a map
+Exec=syn-trace
+Icon=syn-trace
+Categories=Network;Monitor;System;Qt;
+StartupNotify=true
