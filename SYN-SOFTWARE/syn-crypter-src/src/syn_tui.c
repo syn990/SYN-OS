@@ -431,7 +431,7 @@ int syn_tui_file_picker(const char *title, const char *start_dir, char *out, siz
 					}
 					free(cwd_copy);
 				}
-				goto reload_dir;
+				break;
 			case 27:
 			case 'q':
 				free(entries);
@@ -451,7 +451,7 @@ int syn_tui_file_picker(const char *title, const char *start_dir, char *out, siz
 					scroll_top = 0;
 					free(entries);
 					free(parent_entries);
-					goto reload_dir;
+					break;
 				} else {
 					snprintf(out, out_len, "%s/%s", cwd, entries[selected].name);
 					free(entries);
@@ -462,8 +462,6 @@ int syn_tui_file_picker(const char *title, const char *start_dir, char *out, siz
 				break;
 			}
 		}
-	reload_dir:
-		continue;
 	}
 }
 
